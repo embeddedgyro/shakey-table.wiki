@@ -45,3 +45,18 @@ This provided the following measurement by the INA260 during testing:
 ![LC_filter_low_current_noise](https://github.com/embeddedgyro/shakey-table/assets/116926828/297f9bc4-9f05-4a60-9b24-7e71882bcf6a)
 
 The noise in the signal was significantly reduced.
+
+# The Death of the Raspberry Pi 5
+After writing the top section of this page on the strange PWM output from our pi, it has since completely died for unknown reasons. There was no obvious miss-wiring to cause a short, and no visible damage on the pi. It was exhibiting other strange behaviour before kicking the bucket, such as randomly switching off for no reason, even with the motor circuitry unpowered. In fact, this is how it died. It switched off and never turned back on. Were were also having serious I2C reliability issues, perhaps these were related? 
+
+Some other strange behaviour occurred when probing the connections to the MD20 control inputs from the pi with an oscilloscope. Touching the connections with a probe would change the signal. For example, if the PWM connection was set to have a 50% duty cycle, touching with a probe would prevent the signal from fully dropping to 0, causing the MD20 output to run at 100% duty cycle. This did not happen all the time, hence the (kind of) working PWM oscilloscope images in the above PWM section. Touching a probe against the direction control connection could cause the motor to aggressively switch direction, where it would only rotate in one direction without the probe touching.
+
+Our theories as to the cause of death are:
+
+1. There was somehow a connection between the motor power circuitry and the pi. The only connections were via the MD20 motor driver (control ground, direction, and PWM) and INA260 (3.3V power, interrupt, I2C etc.) None of these should have a direct connection to the motor power circuitry. The MD20 was wired up as given in the [data sheet](https://robu.in/wp-content/uploads/2019/05/MD20A-Datasheet.pdf) (page 4), and the current through the INA260 has no direct connection to the logic circuitry ([data sheet](https://www.ti.com/lit/ds/symlink/ina260.pdf), page 12). Thus, it seems unlikely that this would be the cause.
+
+2. At the beginning of the lab work, all of the wired connections from the pi GPIO pins were accidentally attached upside down. This was spotted when probing the PWM output, which had a weird wavy component to it. We're not sure how there was any output at all, given we were probing the wrong pin. This was noticed and rectified on the same day, but perhaps some improper connections caused just enough damage to create intermittent faults? Perhaps the complete death of the pi was a blessing is disguise.
+
+An image of the dead pi is given below, with the red power indicator on.
+
+![dead_pi](https://github.com/embeddedgyro/shakey-table/assets/116926828/ce4bf665-094c-4e1b-a513-9bfa313ed6e8)
