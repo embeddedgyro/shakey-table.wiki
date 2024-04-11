@@ -60,3 +60,9 @@ Our theories as to the cause of death are:
 An image of the dead pi is given below, with the red power indicator on.
 
 ![dead_pi](https://github.com/embeddedgyro/shakey-table/assets/116926828/ce4bf665-094c-4e1b-a513-9bfa313ed6e8)
+
+## A New Pi
+We have since obtained a new Pi 5. Its GPIO outputs have none of the issues mentioned above. The PWM output is a clean square wave. There is no funny behaviour when probing the connections to the MD20. The reliability of I2C communication with the MPU6050 and INA260 has improved greatly. The main issue now is the INA...
+
+# The INA260 Current Sensor
+The INA260 has been placed as shown in the circuit diagrams under the above section on the motor driver, indicated by its approximate total package resistance of 4.5mOhm. The INA260 will work just fine, but only when the motor is being driven in one direction. Once the direction of the motor driver is switched, the INA260 stops functioning correctly, causing constant I2C errors when communicating with the Pi, making data reading impossible. We are not sure what the cause of this issue is, although it is almost certainly an error in our schematic and/or a miss-understanding of how the INA260 functions. It is not negative currents that are the problem, since the data sheet clearly advertises the ability to measure such currents (and we have done so ourselves). If we find a solution, it will be added here. If we do not find a solution soon (current date 2024-04-11), then we will need to try control using only the MPU6050, with no control specifically for the torque supplied by the motor.
