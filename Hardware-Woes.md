@@ -65,4 +65,45 @@ An image of the dead pi is given below, with the red power indicator on.
 We have since obtained a new Pi 5. Its GPIO outputs have none of the issues mentioned above. The PWM output is a clean square wave. There is no funny behaviour when probing the connections to the MD20. The reliability of I2C communication with the MPU6050 and INA260 has improved greatly. The main issue now is the INA...
 
 # The INA260 Current Sensor
-The INA260 has been placed as shown in the circuit diagrams under the above section on the motor driver, indicated by its approximate total package resistance of 4.5mOhm. The INA260 will work just fine, but only when the motor is being driven in one direction. Once the direction of the motor driver is switched, the INA260 stops functioning correctly, causing constant I2C errors when communicating with the Pi, making data reading impossible. We are not sure what the cause of this issue is, although it is almost certainly an error in our schematic and/or a miss-understanding of how the INA260 functions. It is not negative currents that are the problem, since the data sheet clearly advertises the ability to measure such currents (and we have done so ourselves). If we find a solution, it will be added here. If we do not find a solution soon (current date 2024-04-11), then we will need to try control using only the MPU6050, with no control specifically for the torque supplied by the motor.
+The INA260 has been placed as shown in the circuit diagram below, indicated by its approximate total package resistance of 4.5mOhm. The INA260 will work just fine, but only when the motor is being driven in one direction. Once the direction of the motor driver is switched, the INA260 stops functioning correctly, causing constant I2C errors when communicating with the Pi, making data reading impossible. We are not sure what the cause of this issue is, although it is almost certainly an error in our schematic and/or a miss-understanding of how the INA260 functions. It is not negative currents that are the problem, since the data sheet clearly advertises the ability to measure such currents (and we have done so ourselves). If we find a solution, it will be added here. If we do not find a solution soon (current date 2024-04-11), then we will need to try control using only the MPU6050, with no control specifically for the torque supplied by the motor.
+
+![motor_drive_filter](https://github.com/embeddedgyro/shakey-table/assets/116926828/95990a15-aab7-4ca8-bae7-c9f3e2594267)
+
+## The Problem
+An investigation on 2024-04-12 has revealed the likely cause of our problem with the INA260. The [data sheet](https://www.ti.com/lit/ds/symlink/ina260.pdf) specifies that the absolute minimum common-mode voltage on the IN+ and IN- pins is -0.3V, and the maximum 40V. Recommended values are between 0V and 36V. Probing with an oscilloscope revealed that this was satisfied when the motor driver was working in the forward direction, but when the direction was flipped sharp PWM signal would appear on the pins, driving the voltage below -0.3V on the downswings. This was the likely cause of the unreliability of the INA, and has likely also damaged it. After using the INA in this configuration for some time, it at one point got extremely hot. After this heating event, the offset in the current measured by the INA increased to 5mA (the maximum according to the data sheet), where before it was reading 0mA.
+
+To investigate this further, we ran some simulations using the [Qucs-s](https://ra3xdh.github.io/) circuit simulation tool using the [ngspice](https://ngspice.sourceforge.io/) simulation backend.
+The circuit schematic shown below represents the system when the MD20 is driving the motor in the forward direction:
+
+![INA_MD20_forward](https://github.com/embeddedgyro/shakey-table/assets/116926828/09deb6cd-5dc2-4cbe-9ba6-93654459c1f6)
+
+A 2ms transient simulation of this system gives the following result, where the red line is the PWM supply, and the blue line is approximately the common-mode voltage on the IN+ and IN- pins of the INA260:
+
+![INA_MD20_forward_plot](https://github.com/embeddedgyro/shakey-table/assets/116926828/e12b05dc-bb25-4bf8-b013-6eefc2cdecac)
+
+The common-mode voltage on the INA is always within the recommended 0-36V limits. What happens if we drive the MD20 in the backward direction? The circuit schematic below represents that system:
+
+![INA_MD20_backward](https://github.com/embeddedgyro/shakey-table/assets/116926828/0fccb853-671e-450a-a843-50547a447449)
+
+Again, a 2ms transient simulation of this system gives the following result, where the red line is the PWM supply, and the blue line is approximately the common-mode voltage on the IN+ and IN- pins of the INA260:
+
+![INA_MD20_backward_plot](https://github.com/embeddedgyro/shakey-table/assets/116926828/cf48cdce-a71b-4a97-ae6f-576597f8b063)
+
+It can be seen here that the common-mode voltage on the INA has a significant PWM component that drives the voltage well below -0.3V, regularly. This is almost certainly what damaged our INA and made it unusable for our application with this circuit configuration. Such a shame we didn't run these simulations before building and running the circuit :)
+
+In an attempt to rectify this issue, we tried moving the INA from between the motor and filter inductor to "under" the motor, with one pin connecting to the motor, and the other pin connected directly to the backward drive pin of the MD20. This is visualised below:
+
+![INA_MD20_moved](https://github.com/embeddedgyro/shakey-table/assets/116926828/70bf61d4-6db1-48c7-9b7a-cd23000e18d1)
+
+In theory, when the MD20 is operating in the forward direction the common-mode voltage on the INA pins should be close to 0. When operating in the backward direction the voltage should closely follow the PWM output of the MD20, which should range from 0-12V. However, once set up this way issues still persisted when running the MD20 in the backward direction, although I2C errors occurred far less frequently. Probing with an oscilloscope revealed that the approximate common-mode voltage on the INA pins did follow the PWM output of the MD20. However, this PWM signal had fairly significant overshoot during transitions. On downswings, the voltage could drop as low as -0.5V before stabilising to 0V, below the -0.3V absolute minimum. See the below capture from the oscilloscope:
+
+![INA_voltage_violation](https://github.com/embeddedgyro/shakey-table/assets/116926828/7e196817-1583-418a-9029-6d7e78d42fc5)
+
+This probably contributed to the continued miss-behaving of the INA, but damage from the past circuit configuration that drove voltages far below -0.3V with great regularity may also be to blame. Regardless, by this point in our testing the INA was no longer measuring current correctly. All measurements were 5mA with a bit of noise, even when the current through the INA was definitely greater than this.
+
+Given the short time left before the deadline, there is not enough time to obtain another INA260 and design a circuit that doesn't damage it. Maybe the circuit topology just discussed would work if there were no prior damage to the INA, but the PWM overshoot makes this risky. The INA could also be placed in series with the supply to the MD20, rather than the motor directly. This would guarantee a safe voltage for the INA pins, but would only measure current in one direction, regardless of the direction of the motor. The current measured would also include current supplying any logic, LEDs etc. on the MD20, in addition to the motor current. Given the filters between the MD20 input and the motor, the current measured may not accurately represent the motor current, even disregarding the current supplying the MD20 itself.
+
+With the time available, we plan on trying to get the cup-holder balancing using just the MPU6050 and the angular position that it measures. Given more time, we would probably try to find a circuit that works well with the INA260, or find an alternative current sensor that doesn't mind negative voltages. Our motor has a position encoder, so an alternative to measuring current to find motor torque could be using this encoder to measure reaction wheel angular acceleration to find torque. It is unlikely we could implement and test such an alternative with the time available.
+
+# Hardware Lessons Learnt
+Many. Carefully read data sheets, plan and simulate circuits before actually running them, have spare hardware, have a plan B. We could have wrote code for using the motor position encoder in parallel to writing the code for the INA260, even if we didn't think we would need it. Now that plan A using the INA260 has failed, we probably don't have enough time to write and test code using the position encoder.
