@@ -105,5 +105,10 @@ Given the short time left before the deadline, there is not enough time to obtai
 
 With the time available, we plan on trying to get the cup-holder balancing using just the MPU6050 and the angular position that it measures. Given more time, we would probably try to find a circuit that works well with the INA260, or find an alternative current sensor that doesn't mind negative voltages. Our motor has a position encoder, so an alternative to measuring current to find motor torque could be using this encoder to measure reaction wheel angular acceleration to find torque. It is unlikely we could implement and test such an alternative with the time available.
 
+# LC filter issues
+Besides issues with the reverse bias voltage that fried the INA260 sensor, LC filter was disrupting the I2C communication between the MPU6050 and the Pi. After testing the issue, it became evident that it didn't happen due to any physical vibrations or loose wire connections, but due to electrical spikes of voltage and current during the sudden switching of the motor's direction of rotation and PWM duty cycle. Those spikes were causing a permanent error in communication that could only be fixed by power cycling the system and the sensor. Removal of the filter from the circuit eliminated this issue completely. 
+
+It is strongly suggested not to use the filter in your setup unless absolutely necessary for eliminating high-frequency current noise that prevents bringing the device to a steady state.
+
 # Hardware Lessons Learnt
 Many. Carefully read data sheets, plan and simulate circuits before actually running them, have spare hardware, have a plan B. We could have wrote code for using the motor position encoder in parallel to writing the code for the INA260, even if we didn't think we would need it. Now that plan A using the INA260 has failed, we probably don't have enough time to write and test code using the position encoder.
