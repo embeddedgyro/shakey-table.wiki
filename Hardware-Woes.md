@@ -110,5 +110,11 @@ Besides issues with the reverse bias voltage that fried the INA260 sensor, LC fi
 
 It is strongly suggested not to use the filter in your setup unless absolutely necessary for eliminating high-frequency current noise that prevents bringing the device to a steady state.
 
+# Balance Problems 
+
+Metal bolts were attached along the outer radius of the wheel to increase generated torque. That moved the centre of mass towards the front of the table and way too high above the ground. This caused some balance issues as the table started tipping over. The issue can be fixed by placing additional heavy weight on the rear bottom part of the table's structure. Make sure that added weight is equally distributed between the left and right sides.
+
+For us, the issue was solved by placing two metal choke inductors on each side of the table and fixing them to the central rod with tape.
+
 # Hardware Lessons Learnt
 Many. Carefully read data sheets, plan and simulate circuits before actually running them, have spare hardware, have a plan B. We could have wrote code for using the motor position encoder in parallel to writing the code for the INA260, even if we didn't think we would need it. Now that plan A using the INA260 has failed, we probably don't have enough time to write and test code using the position encoder.
