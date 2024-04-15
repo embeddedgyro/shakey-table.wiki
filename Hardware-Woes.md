@@ -116,5 +116,15 @@ Metal bolts were attached along the outer radius of the wheel to increase genera
 
 For us, the issue was solved by placing two metal choke inductors on each side of the table and fixing them to the central rod with tape.
 
+# Structural Issues
+
+## Low Friction With Ground
+
+3D-printed casing material has a very low coefficient of friction and a very small area of contact with the surface, so it is very slippery. To give the table more stability, it should stand on a rubbery surface (for us it was the bottom of a mouse mat), or some high-friction material should be glued to the bottom of the structure.
+
+## Wheel Attachment
+
+As it turned out, the material for 3D printing cannot withstand the torque that is applied to the wheel by the motor. After some time the wheel wears off and starts deattaching from the motor's shaft. The solution for us was glueing the wheel to the shaft with superglue. A better approach would be inserting a metal socket inside the wheel to increase rigidity. 
+
 # Hardware Lessons Learnt
 Many. Carefully read data sheets, plan and simulate circuits before actually running them, have spare hardware, have a plan B. We could have wrote code for using the motor position encoder in parallel to writing the code for the INA260, even if we didn't think we would need it. Now that plan A using the INA260 has failed, we probably don't have enough time to write and test code using the position encoder.
