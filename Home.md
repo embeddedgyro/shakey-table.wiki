@@ -1,1 +1,1 @@
-Welcome to the shakey-table wiki! This is mostly a dumping ground for our hardware issues on the [Hardware Woes](https://github.com/embeddedgyro/shakey-table/wiki/Hardware-Woes) page.
+Welcome to the shakey-table wiki! This is mostly a dumping ground for our hardware issues on the [Hardware Woes](https://github.com/embeddedgyro/shakey-table/wiki/Hardware-Woes) page. Sequence diagrams for the core program execution can be found on the [Program Sequence](https://github.com/embeddedgyro/shakey-table/wiki/Program-Sequence) page.
